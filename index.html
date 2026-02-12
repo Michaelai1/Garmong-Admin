@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garmong Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login View -->
+    <div id="login-view" class="view active auth-page">
+        <div class="container">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <img src="Logo.png" alt="Garmong Logo">
+                </div>
+                <h1 class="auth-title">Garmong Admin</h1>
+                <p class="auth-subtitle">Enter your access code to continue</p>
+                <form id="login-form">
+                    <input type="text" id="login-code" class="auth-input" placeholder="Enter Access Code" maxlength="4" required>
+                    <button type="submit" id="login-btn" class="auth-button">Login</button>
+                </form>
+                <div id="login-error" class="error-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Wrapper -->
+    <div id="admin-wrapper" class="view">
+        <div class="admin-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="brand">
+                    <img src="Logo.png" alt="Garmong Logo" class="brand-logo">
+                    <span class="brand-text">Garmong</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-link active" data-view="dashboard">Dashboard</a>
+                    <a href="#" class="nav-link" data-view="crew-management">Crew Management</a>
+                    <a href="#" class="nav-link" data-view="equipment">Equipment</a>
+                    <a href="#" class="nav-link" data-view="job-sites">Job Sites</a>
+                    <a href="#" class="nav-link" data-view="daily-logs">Daily Logs</a>
+                    <a href="#" class="nav-link" data-view="service-requests">Service Requests</a>
+                    <a href="#" class="nav-link" data-view="transfer-requests">Transfer Requests</a>
+                    <a href="#" class="nav-link" data-view="inspections">Inspections</a>
+                    <a href="#" class="nav-link" id="logout-link">Logout</a>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Top Bar -->
+                <div class="top-bar">
+                    <span class="current-section-title"></span>
+                    <span class="last-updated">Last updated: just now</span>
+                </div>
+
+                <!-- View 1: Dashboard -->
+                <div id="view-dashboard" class="content-view active">
+                    <div class="page-header">
+                        <h1 class="page-title">Dashboard</h1>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="stats-row" id="dashboard-stats">
+                        <!-- Dynamically populated -->
+                    </div>
+
+                    <!-- Analytics Row -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3 class="chart-title">Fleet Status</h3>
+                            <canvas id="fleetStatusChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3 class="chart-title">Weekly Activity Volume</h3>
+                            <canvas id="activityVolumeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Feed -->
+                    <section class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Recent Activity Feed</h2>
+                            <div class="activity-filters">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="logs">Logs</button>
+                                <button class="filter-btn" data-filter="service">Service</button>
+                                <button class="filter-btn" data-filter="transfer">Transfer</button>
+                                <button class="filter-btn" data-filter="inspections">Inspections</button>
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <table id="activity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Type</th>
+                                        <th>Details</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activity-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="activity-empty" style="display: none;">
+                                <p>No activity found for selected filter.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- View 2: Crew Management -->
+                <div id="view-crew-management" class="content-view">
+                    <div class="page-header">
+                        <h1 class="page-title">Crew Management</h1>
+                        <button class="btn btn-primary" id="add-crew-btn">Add Crew</button>
+                    </div>
+
+                    <section class="dashboard-section">
+                        <div class="table-card">
+                            <table id="crews-table">
+                                <thead>
+                                    <tr>
+                                        <th>Crew Name</th>
+                                        <th>Foreman</th>
+                                        <th>Foreman Phone</th>
+                                        <th>Crew Members Count</th>
+                                        <th>Crew Members Phones</th>
+                                        <th>Assigned Job Site</th>
+                                        <th>Assigned Assets Count</th>
+                                        <th>Status</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="crews-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="crews-empty" style="display: none;">
+                                <p>No crews found.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- View 3: Equipment -->
+                <div id="view-equipment" class="content-view">
+                    <div class="page-header">
+                        <h1 class="page-title">Equipment</h1>
+                        <button class="btn btn-primary" id="add-equipment-btn">Add Asset</button>
+                    </div>
+
+                    <section class="dashboard-section">
+                        <div class="filters-bar">
+                            <div class="quick-filters">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="active">Active</button>
+                                <button class="filter-btn" data-filter="needs-service">Needs Service</button>
+                                <button class="filter-btn" data-filter="out-of-service">Out of Service</button>
+                            </div>
+                            <input type="text" class="search-input" id="equipment-search" placeholder="Search equipment...">
+                        </div>
+                        <div class="table-card">
+                            <table id="equipment-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset Number</th>
+                                        <th>Description</th>
+                                        <th>Type</th>
+                                        <th>Year</th>
+                                        <th>Make</th>
+                                        <th>Model</th>
+                                        <th>VIN/Serial</th>
+                                        <th>Plate</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                        <th>Assigned Crew</th>
+                                        <th>Assigned Job Site</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="equipment-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="equipment-empty" style="display: none;">
+                                <p>No equipment found.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- View 4: Job Sites -->
+                <div id="view-job-sites" class="content-view">
+                    <div class="page-header">
+                        <h1 class="page-title">Job Sites</h1>
+                        <button class="btn btn-primary" id="add-jobsite-btn">Add Job Site</button>
+                    </div>
+
+                    <section class="dashboard-section">
+                        <div class="filters-bar">
+                            <input type="text" class="search-input" id="jobsites-search" placeholder="Search job sites...">
+                        </div>
+                        <div class="table-card">
+                            <table id="jobsites-table">
+                                <thead>
+                                    <tr>
+                                        <th>Job Name</th>
+                                        <th>Address</th>
+                                        <th>City</th>
+                                        <th>Status</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Crews Assigned</th>
+                                        <th>Assets Assigned</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jobsites-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="jobsites-empty" style="display: none;">
+                                <p>No job sites found.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- View 5: Daily Logs -->
+                <div id="view-daily-logs" class="content-view">
+                    <div class="page-header">
+                        <h1 class="page-title">Daily Logs</h1>
+                    </div>
+
+                    <section class="dashboard-section">
+                        <div class="table-card">
+                            <table id="daily-logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Asset</th>
+                                        <th>Operator</th>
+                                        <th>Mileage</th>
+                                        <th>Work Performed</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="daily-logs-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="daily-logs-empty" style="display: none;">
+                                <p>No daily logs found.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- View 6: Service Requests -->
+                <div id="view-service-requests" class="content-view">
+                    <div class="page-header">
+                        <h1 class="page-title">Service Requests</h1>
+                    </div>
+
+                    <section class="dashboard-section">
+                        <div class="table-card">
+                            <table id="service-requests-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset</th>
+                                        <th>Issue</th>
+                                        <th>Priority</th>
+                                        <th>Reported By</th>
+                                        <th>Status</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="service-requests-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="service-requests-empty" style="display: none;">
+                                <p>No service requests found.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- View 7: Transfer Requests -->
+                <div id="view-transfer-requests" class="content-view">
+                    <div class="page-header">
+                        <h1 class="page-title">Transfer Requests</h1>
+                    </div>
+
+                    <section class="dashboard-section">
+                        <div class="table-card">
+                            <table id="transfer-requests-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset/Item</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Needed By</th>
+                                        <th>Status</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transfer-requests-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="transfer-requests-empty" style="display: none;">
+                                <p>No transfer requests found.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- View 8: Inspections -->
+                <div id="view-inspections" class="content-view">
+                    <div class="page-header">
+                        <h1 class="page-title">Inspections</h1>
+                    </div>
+
+                    <section class="dashboard-section">
+                        <div class="table-card">
+                            <table id="inspections-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset</th>
+                                        <th>Type</th>
+                                        <th>Inspector</th>
+                                        <th>Result</th>
+                                        <th>Date</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inspections-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="inspections-empty" style="display: none;">
+                                <p>No inspections found.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals and Panels -->
+    
+    <!-- Reusable Modal -->
+    <div id="reusable-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Modal Title</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-message">Demo only. This will connect to Supabase later.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="modal-close-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Crew Modal (keeping for backward compatibility) -->
+    <div id="add-crew-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Crew</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="add-crew-form">
+                <div class="form-group">
+                    <label>Crew Name</label>
+                    <input type="text" id="crew-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Foreman Name</label>
+                    <input type="text" id="foreman-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Foreman Phone</label>
+                    <input type="tel" id="foreman-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Crew Members (comma-separated)</label>
+                    <input type="text" id="crew-members" placeholder="John, Mike, Bob" required>
+                </div>
+                <div class="form-group">
+                    <label>Crew Member Phones (comma-separated)</label>
+                    <input type="text" id="crew-phones" placeholder="317-555-0101, 317-555-0102" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="crew-status" required>
+                        <option value="Active">Active</option>
+                        <option value="On Break">On Break</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" id="cancel-crew-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Crew</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Equipment Details Panel -->
+    <div id="equipment-details-panel" class="details-panel">
+        <div class="panel-header">
+            <h2 id="panel-asset-title">Asset Details</h2>
+            <button class="panel-close">&times;</button>
+        </div>
+        <div class="panel-content" id="equipment-details-content">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+
+    <!-- Crew Expandable Section Template (hidden) -->
+    <template id="crew-expand-template">
+        <tr class="crew-expanded-row">
+            <td colspan="9">
+                <div class="expanded-content">
+                    <div class="expanded-section">
+                        <h4>Crew Members</h4>
+                        <div id="crew-members-list"></div>
+                    </div>
+                    <div class="expanded-section">
+                        <h4>Assigned Assets</h4>
+                        <div id="crew-assets-list"></div>
+                    </div>
+                    <div class="expanded-section">
+                        <h4>Notes</h4>
+                        <textarea class="notes-field" placeholder="Add notes about this crew..."></textarea>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </template>
+
+    <!-- Job Site Expandable Section Template (hidden) -->
+    <template id="jobsite-expand-template">
+        <tr class="jobsite-expanded-row">
+            <td colspan="9">
+                <div class="expanded-content">
+                    <div class="expanded-section">
+                        <h4>Assigned Crews</h4>
+                        <div id="jobsite-crews-list"></div>
+                    </div>
+                    <div class="expanded-section">
+                        <h4>Assigned Assets</h4>
+                        <div id="jobsite-assets-list"></div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </template>
+
+    <script>
+        // ============================================
+        // MOCK DATA
+        // ============================================
+        const mockData = {
+            assets: [
+                {
+                    id: 'T-104',
+                    description: 'Ford F-150 Pickup',
+                    type: 'Truck',
+                    year: 2023,
+                    make: 'Ford',
+                    model: 'F-150',
+                    vin: '1FTEW1EP5PKA12345',
+                    plate: 'GAR-104',
+                    price: 45000,
+                    status: 'Active',
+                    assignedCrew: 'Site Prep Alpha',
+                    assignedJobSite: 'Downtown Construction Site',
+                    lastLogDate: '2024-01-15',
+                    lastInspectionResult: 'Pass'
+                },
+                {
+                    id: 'T-102',
+                    description: 'Chevrolet Silverado',
+                    type: 'Truck',
+                    year: 2022,
+                    make: 'Chevrolet',
+                    model: 'Silverado',
+                    vin: '1GCVKREC2MZ234567',
+                    plate: 'GAR-102',
+                    price: 42000,
+                    status: 'Needs Service',
+                    assignedCrew: null,
+                    assignedJobSite: null,
+                    lastLogDate: '2024-01-10',
+                    lastInspectionResult: 'Fail'
+                },
+                {
+                    id: 'E-22',
+                    description: 'Excavator',
+                    type: 'Heavy Equipment',
+                    year: 2021,
+                    make: 'Caterpillar',
+                    model: '320GC',
+                    vin: 'CAT320GC2021001',
+                    plate: null,
+                    price: 125000,
+                    status: 'Active',
+                    assignedCrew: 'Concrete Bravo',
+                    assignedJobSite: 'Highway 101 Project',
+                    lastLogDate: '2024-01-15',
+                    lastInspectionResult: 'Pass'
+                },
+                {
+                    id: 'S-40',
+                    description: 'Skid Steer',
+                    type: 'Heavy Equipment',
+                    year: 2020,
+                    make: 'Bobcat',
+                    model: 'S570',
+                    vin: 'BOB5702020001',
+                    plate: null,
+                    price: 35000,
+                    status: 'Needs Service',
+                    assignedCrew: null,
+                    assignedJobSite: null,
+                    lastLogDate: '2024-01-08',
+                    lastInspectionResult: 'Pass'
+                },
+                {
+                    id: 'F-5',
+                    description: 'Forklift',
+                    type: 'Material Handling',
+                    year: 2019,
+                    make: 'Toyota',
+                    model: '8FGCU25',
+                    vin: 'TOY8FGCU2019001',
+                    plate: null,
+                    price: 28000,
+                    status: 'Out of Service',
+                    assignedCrew: null,
+                    assignedJobSite: null,
+                    lastLogDate: '2023-12-20',
+                    lastInspectionResult: 'Fail'
+                }
+            ],
+            crews: [
+                {
+                    id: 'crew-1',
+                    name: 'Site Prep Alpha',
+                    foreman: 'Jim Halpert',
+                    foremanPhone: '317-555-0100',
+                    members: ['Mike', 'Bob', 'Ophul'],
+                    memberPhones: ['317-555-0101', '317-555-0102', '317-555-0103'],
+                    assignedJobSite: 'Downtown Construction Site',
+                    assignedAssets: ['T-104'],
+                    status: 'Active'
+                },
+                {
+                    id: 'crew-2',
+                    name: 'Concrete Bravo',
+                    foreman: 'Sarah Connor',
+                    foremanPhone: '317-555-0102',
+                    members: ['Tim', 'John', 'Kyle'],
+                    memberPhones: ['317-555-0104', '317-555-0105', '317-555-0106'],
+                    assignedJobSite: 'Highway 101 Project',
+                    assignedAssets: ['E-22'],
+                    status: 'Active'
+                },
+                {
+                    id: 'crew-3',
+                    name: 'Finishing Team',
+                    foreman: 'Mike Johnson',
+                    foremanPhone: '317-555-0200',
+                    members: ['Tom', 'Jerry'],
+                    memberPhones: ['317-555-0201', '317-555-0202'],
+                    assignedJobSite: 'School Renovation',
+                    assignedAssets: [],
+                    status: 'On Break'
+                }
+            ],
+            jobsites: [
+                {
+                    id: 'job-1',
+                    name: 'Downtown Construction Site',
+                    address: '123 Main St',
+                    city: 'Indianapolis',
+                    status: 'Active',
+                    startDate: '2024-01-01',
+                    endDate: '2024-06-30',
+                    assignedCrews: ['Site Prep Alpha'],
+                    assignedAssets: ['T-104'],
+                    notes: 'Major commercial development project'
+                },
+                {
+                    id: 'job-2',
+                    name: 'Highway 101 Project',
+                    address: 'Highway 101 Mile 45',
+                    city: 'Carmel',
+                    status: 'Active',
+                    startDate: '2024-01-10',
+                    endDate: '2024-05-15',
+                    assignedCrews: ['Concrete Bravo'],
+                    assignedAssets: ['E-22'],
+                    notes: 'Road expansion project'
+                },
+                {
+                    id: 'job-3',
+                    name: 'School Renovation',
+                    address: '456 Education Ave',
+                    city: 'Fishers',
+                    status: 'Planning',
+                    startDate: '2024-02-01',
+                    endDate: '2024-08-31',
+                    assignedCrews: ['Finishing Team'],
+                    assignedAssets: [],
+                    notes: 'Complete interior renovation'
+                }
+            ],
+            dailyLogs: [
+                {
+                    id: 'log-1',
+                    date: new Date().toISOString().split('T')[0],
+                    asset: 'T-104 Ford F-150',
+                    operator: 'John Doe',
+                    mileage: 450,
+                    workPerformed: 'Hauling gravel to Site B',
+                    timestamp: Date.now() - (2 * 60 * 1000) // 2 minutes ago
+                },
+                {
+                    id: 'log-2',
+                    date: new Date().toISOString().split('T')[0],
+                    asset: 'E-22 Excavator',
+                    operator: 'Mike Smith',
+                    mileage: 500,
+                    workPerformed: 'Trenching for utility lines',
+                    timestamp: Date.now() - (28 * 60 * 1000) // 28 minutes ago
+                },
+                {
+                    id: 'log-3',
+                    date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+                    asset: 'T-104 Ford F-150',
+                    operator: 'John Doe',
+                    mileage: 100,
+                    workPerformed: 'Transporting materials',
+                    timestamp: Date.now() - (24 * 60 * 60 * 1000) // Yesterday
+                }
+            ],
+            serviceRequests: [
+                {
+                    id: 'sr-1',
+                    asset: 'T-102 Chevy',
+                    issue: 'Brake squeal',
+                    priority: 'High',
+                    reportedBy: 'Bill D.',
+                    status: 'Open',
+                    timestamp: Date.now() - (15 * 60 * 1000) // 15 minutes ago
+                },
+                {
+                    id: 'sr-2',
+                    asset: 'S-40 Skid Steer',
+                    issue: 'Hydraulic leak',
+                    priority: 'Critical',
+                    reportedBy: 'Ted K.',
+                    status: 'In Progress',
+                    timestamp: Date.now() - (2 * 60 * 60 * 1000) // 2 hours ago
+                },
+                {
+                    id: 'sr-3',
+                    asset: 'F-5 Forklift',
+                    issue: 'Battery not holding charge',
+                    priority: 'Medium',
+                    reportedBy: 'Safety Officer',
+                    status: 'Open',
+                    timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000) // Yesterday
+                }
+            ],
+            transferRequests: [
+                {
+                    id: 'tr-1',
+                    asset: 'Excavator E-4',
+                    from: 'Yard',
+                    to: 'Downtown Hospital',
+                    neededBy: 'Tomorrow',
+                    status: 'Pending',
+                    timestamp: Date.now() - (1 * 60 * 60 * 1000) // 1 hour ago
+                },
+                {
+                    id: 'tr-2',
+                    asset: 'Scissor Lift',
+                    from: 'School Job',
+                    to: 'Yard',
+                    neededBy: 'Fri 2pm',
+                    status: 'Scheduled',
+                    timestamp: Date.now() - (3 * 60 * 60 * 1000) // 3 hours ago
+                }
+            ],
+            inspections: [
+                {
+                    id: 'insp-1',
+                    asset: 'T-104',
+                    type: 'Daily Check',
+                    inspector: 'John Doe',
+                    result: 'Pass',
+                    date: new Date().toISOString().split('T')[0],
+                    timestamp: Date.now() - (1 * 60 * 60 * 1000) // 1 hour ago
+                },
+                {
+                    id: 'insp-2',
+                    asset: 'F-5 Forklift',
+                    type: 'Safety Audit',
+                    inspector: 'Safety Officer',
+                    result: 'Fail',
+                    date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+                    timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000) // Yesterday
+                },
+                {
+                    id: 'insp-3',
+                    asset: 'E-22',
+                    type: 'Weekly Inspection',
+                    inspector: 'Mike Smith',
+                    result: 'Pass',
+                    date: new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0],
+                    timestamp: Date.now() - (2 * 24 * 60 * 60 * 1000) // 2 days ago
+                }
+            ]
+        };
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Garmong Admin Loaded');
+
+            const loginView = document.getElementById('login-view');
+            const adminWrapper = document.getElementById('admin-wrapper');
+            const loginForm = document.getElementById('login-form');
+            const loginCode = document.getElementById('login-code');
+            const loginError = document.getElementById('login-error');
+            const sidebarLinks = document.querySelectorAll('.nav-link');
+            const contentViews = document.querySelectorAll('.content-view');
+
+            // ============================================
+            // VIEW MANAGEMENT
+            // ============================================
+            function toggleAppMode(mode) {
+                if (!loginView || !adminWrapper) return;
+
+                if (mode === 'admin') {
+                    loginView.classList.remove('active');
+                    adminWrapper.classList.add('active');
+                    switchTab('dashboard');
+                } else {
+                    adminWrapper.classList.remove('active');
+                    loginView.classList.add('active');
+                    if (loginCode) loginCode.value = '';
+                    if (loginError) loginError.textContent = '';
+                }
+            }
+
+            function switchTab(viewId) {
+                contentViews.forEach(view => view.classList.remove('active'));
+                const targetView = document.getElementById(`view-${viewId}`);
+                if (targetView) {
+                    targetView.classList.add('active');
+                    updateSectionTitle(viewId);
+                    renderView(viewId);
+                }
+
+                sidebarLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('data-view') === viewId) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            function updateSectionTitle(viewId) {
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'crew-management': 'Crew Management',
+                    'equipment': 'Equipment',
+                    'job-sites': 'Job Sites',
+                    'daily-logs': 'Daily Logs',
+                    'service-requests': 'Service Requests',
+                    'transfer-requests': 'Transfer Requests',
+                    'inspections': 'Inspections'
+                };
+                const titleEl = document.querySelector('.current-section-title');
+                if (titleEl) titleEl.textContent = titles[viewId] || '';
+            }
+
+            // ============================================
+            // RENDER FUNCTIONS
+            // ============================================
+            function renderView(viewId) {
+                switch(viewId) {
+                    case 'dashboard': renderDashboard(); break;
+                    case 'crew-management': renderCrews(); break;
+                    case 'equipment': renderEquipment(); break;
+                    case 'job-sites': renderJobSites(); break;
+                    case 'daily-logs': renderDailyLogs(); break;
+                    case 'service-requests': renderServiceRequests(); break;
+                    case 'transfer-requests': renderTransfers(); break;
+                    case 'inspections': renderInspections(); break;
+                }
+            }
+
+            // Chart instances storage
+            let fleetStatusChart = null;
+            let activityVolumeChart = null;
+
+            function renderDashboard() {
+                // Stats
+                const totalAssets = mockData.assets.length;
+                const activeIssues = mockData.serviceRequests.filter(sr => 
+                    sr.status === 'Open' || sr.status === 'In Progress'
+                ).length;
+                const crewsActive = mockData.crews.filter(c => c.status === 'Active').length;
+                const openTransfers = mockData.transferRequests.filter(tr => tr.status === 'Pending').length;
+
+                const statsHtml = `
+                    <div class="stat-card lime">
+                        <h3 class="stat-label">Total Assets</h3>
+                        <p class="stat-value">${totalAssets}</p>
+                    </div>
+                    <div class="stat-card red">
+                        <h3 class="stat-label">Active Issues</h3>
+                        <p class="stat-value red-text">${activeIssues}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="stat-label">Crews Active</h3>
+                        <p class="stat-value">${crewsActive}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="stat-label">Open Transfers</h3>
+                        <p class="stat-value">${openTransfers}</p>
+                    </div>
+                `;
+                document.getElementById('dashboard-stats').innerHTML = statsHtml;
+
+                // Initialize Charts
+                initializeCharts();
+
+                // Activity Feed
+                renderActivityFeed('all');
+            }
+
+            function initializeCharts() {
+                // Destroy existing charts if they exist
+                if (fleetStatusChart) {
+                    fleetStatusChart.destroy();
+                    fleetStatusChart = null;
+                }
+                if (activityVolumeChart) {
+                    activityVolumeChart.destroy();
+                    activityVolumeChart = null;
+                }
+
+                // Fleet Status Doughnut Chart
+                const fleetStatusCtx = document.getElementById('fleetStatusChart');
+                if (fleetStatusCtx) {
+                    fleetStatusChart = new Chart(fleetStatusCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Active', 'Maintenance', 'Out of Service', 'Sold'],
+                            datasets: [{
+                                data: [35, 5, 2, 3],
+                                backgroundColor: [
+                                    '#002147', // Navy
+                                    '#D7DF23', // Lime
+                                    '#ef4444', // Red
+                                    '#6b7280'  // Gray
+                                ],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        padding: 16,
+                                        font: {
+                                            family: 'Inter',
+                                            size: 12
+                                        }
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                    padding: 12,
+                                    titleFont: {
+                                        family: 'Inter',
+                                        size: 13,
+                                        weight: '600'
+                                    },
+                                    bodyFont: {
+                                        family: 'Inter',
+                                        size: 12
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Weekly Activity Volume Bar Chart
+                const activityVolumeCtx = document.getElementById('activityVolumeChart');
+                if (activityVolumeCtx) {
+                    activityVolumeChart = new Chart(activityVolumeCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                            datasets: [
+                                {
+                                    label: 'Logs',
+                                    data: [12, 15, 18, 14, 16, 8, 5],
+                                    backgroundColor: '#002147', // Navy
+                                    borderRadius: 6
+                                },
+                                {
+                                    label: 'Service Requests',
+                                    data: [3, 5, 2, 4, 6, 1, 0],
+                                    backgroundColor: '#D7DF23', // Lime
+                                    borderRadius: 6
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        padding: 16,
+                                        font: {
+                                            family: 'Inter',
+                                            size: 12
+                                        }
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                    padding: 12,
+                                    titleFont: {
+                                        family: 'Inter',
+                                        size: 13,
+                                        weight: '600'
+                                    },
+                                    bodyFont: {
+                                        family: 'Inter',
+                                        size: 12
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: {
+                                        display: false
+                                    },
+                                    ticks: {
+                                        font: {
+                                            family: 'Inter',
+                                            size: 11
+                                        }
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    },
+                                    ticks: {
+                                        font: {
+                                            family: 'Inter',
+                                            size: 11
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            function renderActivityFeed(filter) {
+                const activities = [];
+                
+                // Add logs
+                mockData.dailyLogs.forEach(log => {
+                    activities.push({
+                        type: 'logs',
+                        time: getTimeAgo(log.timestamp),
+                        details: `${log.operator} - ${log.asset} - ${log.mileage.toLocaleString()} ${log.asset.includes('hrs') ? 'hrs' : 'miles'}`,
+                        status: 'Complete',
+                        timestamp: log.timestamp
+                    });
+                });
+
+                // Add service requests
+                mockData.serviceRequests.forEach(sr => {
+                    activities.push({
+                        type: 'service',
+                        time: getTimeAgo(sr.timestamp),
+                        details: `${sr.asset} - ${sr.issue} (${sr.priority} Priority)`,
+                        status: sr.status,
+                        timestamp: sr.timestamp
+                    });
+                });
+
+                // Add transfers
+                mockData.transferRequests.forEach(tr => {
+                    activities.push({
+                        type: 'transfer',
+                        time: getTimeAgo(tr.timestamp),
+                        details: `${tr.asset} - ${tr.from} to ${tr.to}`,
+                        status: tr.status,
+                        timestamp: tr.timestamp
+                    });
+                });
+
+                // Add inspections
+                mockData.inspections.forEach(insp => {
+                    activities.push({
+                        type: 'inspections',
+                        time: getTimeAgo(insp.timestamp),
+                        details: `${insp.asset} - ${insp.type} - ${insp.result}`,
+                        status: insp.result,
+                        timestamp: insp.timestamp
+                    });
+                });
+
+                // Filter and sort
+                let filtered = filter === 'all' ? activities : activities.filter(a => a.type === filter);
+                filtered.sort((a, b) => b.timestamp - a.timestamp);
+                filtered = filtered.slice(0, 10); // Limit to 10 most recent
+
+                const tbody = document.getElementById('activity-tbody');
+                const empty = document.getElementById('activity-empty');
+                
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = filtered.map(act => {
+                    const badgeClass = getBadgeClass(act.status);
+                    return `
+                        <tr>
+                            <td>${act.time}</td>
+                            <td>${act.type.charAt(0).toUpperCase() + act.type.slice(1)}</td>
+                            <td>${act.details}</td>
+                            <td><span class="badge ${badgeClass}">${act.status}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            function renderCrews() {
+                const tbody = document.getElementById('crews-tbody');
+                const empty = document.getElementById('crews-empty');
+                
+                if (mockData.crews.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = mockData.crews.map(crew => {
+                    const statusClass = crew.status === 'Active' ? 'green' : crew.status === 'On Break' ? 'yellow' : 'gray';
+                    const phones = crew.memberPhones.join(', ');
+                    return `
+                        <tr class="crew-row" data-crew-id="${crew.id}">
+                            <td>${crew.name}</td>
+                            <td>${crew.foreman}</td>
+                            <td>${crew.foremanPhone}</td>
+                            <td>${crew.members.length}</td>
+                            <td>${phones}</td>
+                            <td>${crew.assignedJobSite || 'N/A'}</td>
+                            <td>${crew.assignedAssets.length}</td>
+                            <td><span class="badge ${statusClass}">${crew.status}</span></td>
+                            <td class="actions-col"><button class="btn btn-small btn-secondary" onclick="showModal('Edit Crew', 'Edit Crew: ${crew.name}')">Edit</button></td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Attach click handlers
+                document.querySelectorAll('.crew-row').forEach(row => {
+                    row.addEventListener('click', (e) => {
+                        if (e.target.tagName === 'TD') {
+                            toggleCrewExpand(row);
+                        }
+                    });
+                });
+            }
+
+            function toggleCrewExpand(row) {
+                const crewId = row.dataset.crewId;
+                const crew = mockData.crews.find(c => c.id === crewId);
+                if (!crew) return;
+
+                // Check if already expanded
+                const nextRow = row.nextElementSibling;
+                if (nextRow && nextRow.classList.contains('crew-expanded-row')) {
+                    nextRow.remove();
+                    return;
+                }
+
+                // Create expanded row
+                const template = document.getElementById('crew-expand-template');
+                const expandedRow = template.content.cloneNode(true);
+                const membersList = expandedRow.querySelector('#crew-members-list');
+                const assetsList = expandedRow.querySelector('#crew-assets-list');
+
+                // Populate members
+                membersList.innerHTML = crew.members.map((member, idx) => 
+                    `<div>${member} - ${crew.memberPhones[idx]}</div>`
+                ).join('');
+
+                // Populate assets
+                if (crew.assignedAssets.length === 0) {
+                    assetsList.innerHTML = '<div>No assets assigned</div>';
+                } else {
+                    assetsList.innerHTML = crew.assignedAssets.map(assetId => {
+                        const asset = mockData.assets.find(a => a.id === assetId);
+                        return asset ? `<div>${asset.id} - ${asset.description}</div>` : `<div>${assetId}</div>`;
+                    }).join('');
+                }
+
+                row.parentNode.insertBefore(expandedRow, row.nextSibling);
+            }
+
+            function renderEquipment() {
+                renderEquipmentTable(mockData.assets);
+            }
+
+            function renderEquipmentTable(assets) {
+                const tbody = document.getElementById('equipment-tbody');
+                const empty = document.getElementById('equipment-empty');
+                
+                if (assets.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = assets.map(asset => {
+                    const statusClass = getStatusBadgeClass(asset.status);
+                    return `
+                        <tr class="equipment-row" data-asset-id="${asset.id}">
+                            <td>${asset.id}</td>
+                            <td>${asset.description}</td>
+                            <td>${asset.type}</td>
+                            <td>${asset.year}</td>
+                            <td>${asset.make}</td>
+                            <td>${asset.model}</td>
+                            <td>${asset.vin || 'N/A'}</td>
+                            <td>${asset.plate || 'N/A'}</td>
+                            <td>$${asset.price.toLocaleString()}</td>
+                            <td><span class="badge ${statusClass}">${asset.status}</span></td>
+                            <td>${asset.assignedCrew || 'N/A'}</td>
+                            <td>${asset.assignedJobSite || 'N/A'}</td>
+                            <td class="actions-col"><button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); showModal('Edit Asset', 'Edit Asset: ${asset.id} - ${asset.description}')">Edit</button></td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Attach click handlers
+                document.querySelectorAll('.equipment-row').forEach(row => {
+                    row.addEventListener('click', (e) => {
+                        if (e.target.tagName === 'TD') {
+                            showEquipmentDetails(row.dataset.assetId);
+                        }
+                    });
+                });
+            }
+
+            function showEquipmentDetails(assetId) {
+                const asset = mockData.assets.find(a => a.id === assetId);
+                if (!asset) return;
+
+                const panel = document.getElementById('equipment-details-panel');
+                const content = document.getElementById('equipment-details-content');
+                const title = document.getElementById('panel-asset-title');
+
+                title.textContent = `${asset.id} - ${asset.description}`;
+
+                // Get related data
+                const recentLogs = mockData.dailyLogs.filter(log => log.asset.includes(asset.id)).slice(0, 5);
+                const recentService = mockData.serviceRequests.filter(sr => sr.asset.includes(asset.id)).slice(0, 5);
+                const recentInspections = mockData.inspections.filter(insp => insp.asset === asset.id).slice(0, 5);
+
+                content.innerHTML = `
+                    <div class="asset-profile">
+                        <h3>Asset Profile</h3>
+                        <div class="profile-grid">
+                            <div><strong>Type:</strong> ${asset.type}</div>
+                            <div><strong>Year:</strong> ${asset.year}</div>
+                            <div><strong>Make/Model:</strong> ${asset.make} ${asset.model}</div>
+                            <div><strong>VIN/Serial:</strong> ${asset.vin || 'N/A'}</div>
+                            <div><strong>Plate:</strong> ${asset.plate || 'N/A'}</div>
+                            <div><strong>Price:</strong> $${asset.price.toLocaleString()}</div>
+                            <div><strong>Status:</strong> <span class="badge ${getStatusBadgeClass(asset.status)}">${asset.status}</span></div>
+                            <div><strong>Assigned Crew:</strong> ${asset.assignedCrew || 'None'}</div>
+                            <div><strong>Assigned Job Site:</strong> ${asset.assignedJobSite || 'None'}</div>
+                        </div>
+                    </div>
+                    <div class="asset-section">
+                        <h3>Recent Logs</h3>
+                        ${recentLogs.length > 0 ? recentLogs.map(log => 
+                            `<div class="detail-item">${log.date} - ${log.operator} - ${log.workPerformed}</div>`
+                        ).join('') : '<div class="detail-item">No recent logs</div>'}
+                    </div>
+                    <div class="asset-section">
+                        <h3>Recent Service Requests</h3>
+                        ${recentService.length > 0 ? recentService.map(sr => 
+                            `<div class="detail-item">${sr.issue} - ${sr.status} (${sr.priority})</div>`
+                        ).join('') : '<div class="detail-item">No service requests</div>'}
+                    </div>
+                    <div class="asset-section">
+                        <h3>Recent Inspections</h3>
+                        ${recentInspections.length > 0 ? recentInspections.map(insp => 
+                            `<div class="detail-item">${insp.date} - ${insp.type} - <span class="badge ${insp.result === 'Pass' ? 'green' : 'red'}">${insp.result}</span></div>`
+                        ).join('') : '<div class="detail-item">No inspections</div>'}
+                    </div>
+                    <div class="asset-actions">
+                        <button class="btn btn-lime" id="view-qr-btn">View QR Actions</button>
+                    </div>
+                `;
+
+                panel.classList.add('active');
+                document.getElementById('view-qr-btn').addEventListener('click', () => {
+                    alert('QR Actions: https://garmong.app/qr/' + assetId);
+                });
+            }
+
+            function renderJobSites() {
+                const tbody = document.getElementById('jobsites-tbody');
+                const empty = document.getElementById('jobsites-empty');
+                
+                if (mockData.jobsites.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = mockData.jobsites.map(job => {
+                    const statusClass = job.status === 'Active' ? 'green' : job.status === 'Planning' ? 'yellow' : 'gray';
+                    return `
+                        <tr class="jobsite-row" data-jobsite-id="${job.id}">
+                            <td>${job.name}</td>
+                            <td>${job.address}</td>
+                            <td>${job.city}</td>
+                            <td><span class="badge ${statusClass}">${job.status}</span></td>
+                            <td>${formatDate(job.startDate)}</td>
+                            <td>${formatDate(job.endDate)}</td>
+                            <td>${job.assignedCrews.length}</td>
+                            <td>${job.assignedAssets.length}</td>
+                            <td class="actions-col"><button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); showModal('Edit Job Site', 'Edit Job Site: ${job.name}')">Edit</button></td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Attach click handlers
+                document.querySelectorAll('.jobsite-row').forEach(row => {
+                    row.addEventListener('click', (e) => {
+                        if (e.target.tagName === 'TD') {
+                            toggleJobsiteExpand(row);
+                        }
+                    });
+                });
+            }
+
+            function toggleJobsiteExpand(row) {
+                const jobsiteId = row.dataset.jobsiteId;
+                const jobsite = mockData.jobsites.find(j => j.id === jobsiteId);
+                if (!jobsite) return;
+
+                // Check if already expanded
+                const nextRow = row.nextElementSibling;
+                if (nextRow && nextRow.classList.contains('jobsite-expanded-row')) {
+                    nextRow.remove();
+                    return;
+                }
+
+                // Create expanded row
+                const template = document.getElementById('jobsite-expand-template');
+                const expandedRow = template.content.cloneNode(true);
+                const crewsList = expandedRow.querySelector('#jobsite-crews-list');
+                const assetsList = expandedRow.querySelector('#jobsite-assets-list');
+
+                // Populate crews
+                if (jobsite.assignedCrews.length === 0) {
+                    crewsList.innerHTML = '<div>No crews assigned</div>';
+                } else {
+                    crewsList.innerHTML = jobsite.assignedCrews.map(crewName => 
+                        `<div>${crewName}</div>`
+                    ).join('');
+                }
+
+                // Populate assets
+                if (jobsite.assignedAssets.length === 0) {
+                    assetsList.innerHTML = '<div>No assets assigned</div>';
+                } else {
+                    assetsList.innerHTML = jobsite.assignedAssets.map(assetId => {
+                        const asset = mockData.assets.find(a => a.id === assetId);
+                        return asset ? `<div>${asset.id} - ${asset.description}</div>` : `<div>${assetId}</div>`;
+                    }).join('');
+                }
+
+                row.parentNode.insertBefore(expandedRow, row.nextSibling);
+            }
+
+            function renderDailyLogs() {
+                const tbody = document.getElementById('daily-logs-tbody');
+                const empty = document.getElementById('daily-logs-empty');
+                
+                if (mockData.dailyLogs.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = mockData.dailyLogs.map(log => `
+                    <tr>
+                        <td>${formatDate(log.date)}</td>
+                        <td>${log.asset}</td>
+                        <td>${log.operator}</td>
+                        <td>${log.mileage.toLocaleString()}</td>
+                        <td>${log.workPerformed}</td>
+                    </tr>
+                `).join('');
+            }
+
+            function renderServiceRequests() {
+                const tbody = document.getElementById('service-requests-tbody');
+                const empty = document.getElementById('service-requests-empty');
+                
+                if (mockData.serviceRequests.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = mockData.serviceRequests.map(sr => {
+                    const priorityClass = sr.priority === 'Critical' || sr.priority === 'High' ? 'red' : 'yellow';
+                    const statusClass = sr.status === 'Open' ? 'yellow' : sr.status === 'In Progress' ? 'blue' : 'green';
+                    return `
+                        <tr>
+                            <td>${sr.asset}</td>
+                            <td>${sr.issue}</td>
+                            <td><span class="badge ${priorityClass}">${sr.priority}</span></td>
+                            <td>${sr.reportedBy}</td>
+                            <td><span class="badge ${statusClass}">${sr.status}</span></td>
+                            <td class="actions-col"><button class="btn btn-small btn-secondary" onclick="showModal('View Service Request', 'View Service Request: ${sr.asset} - ${sr.issue}')">View</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            function renderTransfers() {
+                const tbody = document.getElementById('transfer-requests-tbody');
+                const empty = document.getElementById('transfer-requests-empty');
+                
+                if (mockData.transferRequests.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = mockData.transferRequests.map(tr => {
+                    const statusClass = tr.status === 'Pending' ? 'yellow' : tr.status === 'Scheduled' ? 'green' : 'blue';
+                    return `
+                        <tr>
+                            <td>${tr.asset}</td>
+                            <td>${tr.from}</td>
+                            <td>${tr.to}</td>
+                            <td>${tr.neededBy}</td>
+                            <td><span class="badge ${statusClass}">${tr.status}</span></td>
+                            <td class="actions-col"><button class="btn btn-small btn-secondary" onclick="showModal('View Transfer Request', 'View Transfer Request: ${tr.asset} from ${tr.from} to ${tr.to}')">View</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            function renderInspections() {
+                const tbody = document.getElementById('inspections-tbody');
+                const empty = document.getElementById('inspections-empty');
+                
+                if (mockData.inspections.length === 0) {
+                    tbody.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                tbody.innerHTML = mockData.inspections.map(insp => {
+                    const resultClass = insp.result === 'Pass' ? 'green' : 'red';
+                    return `
+                        <tr>
+                            <td>${insp.asset}</td>
+                            <td>${insp.type}</td>
+                            <td>${insp.inspector}</td>
+                            <td><span class="badge ${resultClass}">${insp.result}</span></td>
+                            <td>${formatDate(insp.date)}</td>
+                            <td class="actions-col"><button class="btn btn-small btn-secondary" onclick="showModal('View Inspection', 'View Inspection: ${insp.asset} - ${insp.type} - ${insp.result}')">View</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // ============================================
+            // UTILITY FUNCTIONS
+            // ============================================
+            function getTimeAgo(timestamp) {
+                const now = Date.now();
+                const diff = now - timestamp;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+
+                if (minutes < 1) return 'just now';
+                if (minutes < 60) return `${minutes} min ago`;
+                if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                if (days === 1) return 'Yesterday';
+                if (days < 7) return `${days} days ago`;
+                return `${Math.floor(days / 7)} week${Math.floor(days / 7) > 1 ? 's' : ''} ago`;
+            }
+
+            // Reusable Modal Function
+            function showModal(title, message) {
+                const modal = document.getElementById('reusable-modal');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message || 'Demo only. This will connect to Supabase later.';
+                modal.classList.add('active');
+            }
+
+            function closeModal() {
+                document.getElementById('reusable-modal').classList.remove('active');
+                const addCrewModal = document.getElementById('add-crew-modal');
+                if (addCrewModal) addCrewModal.classList.remove('active');
+            }
+
+            function formatDate(dateStr) {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+
+            function getBadgeClass(status) {
+                if (status === 'Pass' || status === 'Complete' || status === 'Scheduled' || status === 'Active') return 'green';
+                if (status === 'Fail' || status === 'Open' || status === 'Critical' || status === 'High') return 'red';
+                if (status === 'Pending' || status === 'On Break') return 'yellow';
+                if (status === 'In Progress') return 'blue';
+                return 'gray';
+            }
+
+            function getStatusBadgeClass(status) {
+                if (status === 'Active') return 'green';
+                if (status === 'Needs Service') return 'yellow';
+                if (status === 'Out of Service') return 'red';
+                return 'gray';
+            }
+
+            // ============================================
+            // EVENT LISTENERS
+            // ============================================
+            
+            // Login
+            if (loginForm) {
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const code = loginCode.value.trim();
+                    if (code === '1234') {
+                        toggleAppMode('admin');
+                    } else {
+                        loginError.textContent = 'Invalid Access Code';
+                        loginCode.style.borderColor = 'red';
+                        setTimeout(() => loginCode.style.borderColor = '', 500);
+                    }
+                });
+            }
+
+            const loginBtn = document.getElementById('login-btn');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loginForm.dispatchEvent(new Event('submit'));
+                });
+            }
+
+            // Sidebar Navigation
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('data-view');
+                    const isLogout = link.id === 'logout-link';
+
+                    if (isLogout) {
+                        toggleAppMode('login');
+                    } else if (targetId) {
+                        switchTab(targetId);
+                    }
+                });
+            });
+
+            // Activity Feed Filters
+            document.querySelectorAll('.activity-filters .filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.activity-filters .filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderActivityFeed(btn.dataset.filter);
+                });
+            });
+
+            // Equipment Filters
+            document.querySelectorAll('#view-equipment .quick-filters .filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#view-equipment .quick-filters .filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const filter = btn.dataset.filter;
+                    let filtered = mockData.assets;
+                    if (filter === 'active') filtered = mockData.assets.filter(a => a.status === 'Active');
+                    else if (filter === 'needs-service') filtered = mockData.assets.filter(a => a.status === 'Needs Service');
+                    else if (filter === 'out-of-service') filtered = mockData.assets.filter(a => a.status === 'Out of Service');
+                    renderEquipmentTable(filtered);
+                });
+            });
+
+            // Equipment Search
+            const equipmentSearch = document.getElementById('equipment-search');
+            if (equipmentSearch) {
+                equipmentSearch.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase();
+                    const filtered = mockData.assets.filter(asset => 
+                        Object.values(asset).some(val => 
+                            String(val).toLowerCase().includes(query)
+                        )
+                    );
+                    renderEquipmentTable(filtered);
+                });
+            }
+
+            // Job Sites Search
+            const jobsitesSearch = document.getElementById('jobsites-search');
+            if (jobsitesSearch) {
+                jobsitesSearch.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase();
+                    const filtered = mockData.jobsites.filter(job => 
+                        Object.values(job).some(val => 
+                            String(val).toLowerCase().includes(query)
+                        )
+                    );
+                    renderJobSites();
+                    // Re-render with filtered data would go here, but keeping it simple for now
+                });
+            }
+
+            // Modal handlers
+            const reusableModal = document.getElementById('reusable-modal');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalCloseButtons = document.querySelectorAll('.modal-close');
+
+            modalCloseButtons.forEach(btn => {
+                btn.addEventListener('click', closeModal);
+            });
+
+            if (modalCloseBtn) {
+                modalCloseBtn.addEventListener('click', closeModal);
+            }
+
+            window.showModal = showModal;
+            window.closeModal = closeModal;
+
+            // Add buttons
+            const addEquipmentBtn = document.getElementById('add-equipment-btn');
+            const addJobsiteBtn = document.getElementById('add-jobsite-btn');
+
+            if (addEquipmentBtn) {
+                addEquipmentBtn.addEventListener('click', () => showModal('Add Asset', 'Add Asset'));
+            }
+
+            if (addJobsiteBtn) {
+                addJobsiteBtn.addEventListener('click', () => showModal('Add Job Site', 'Add Job Site'));
+            }
+
+            // Add Crew Modal (keeping existing functionality)
+            const addCrewBtn = document.getElementById('add-crew-btn');
+            const addCrewModal = document.getElementById('add-crew-modal');
+            const addCrewForm = document.getElementById('add-crew-form');
+            const cancelCrewBtn = document.getElementById('cancel-crew-btn');
+            const modalClose = document.querySelectorAll('.modal-close');
+
+            if (addCrewBtn) {
+                addCrewBtn.addEventListener('click', () => {
+                    addCrewModal.classList.add('active');
+                });
+            }
+
+            if (cancelCrewBtn) {
+                cancelCrewBtn.addEventListener('click', () => {
+                    addCrewModal.classList.remove('active');
+                    if (addCrewForm) addCrewForm.reset();
+                });
+            }
+
+            if (addCrewForm) {
+                addCrewForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const newCrew = {
+                        id: 'crew-' + Date.now(),
+                        name: document.getElementById('crew-name').value,
+                        foreman: document.getElementById('foreman-name').value,
+                        foremanPhone: document.getElementById('foreman-phone').value,
+                        members: document.getElementById('crew-members').value.split(',').map(s => s.trim()),
+                        memberPhones: document.getElementById('crew-phones').value.split(',').map(s => s.trim()),
+                        assignedJobSite: null,
+                        assignedAssets: [],
+                        status: document.getElementById('crew-status').value
+                    };
+                    mockData.crews.push(newCrew);
+                    addCrewModal.classList.remove('active');
+                    addCrewForm.reset();
+                    renderCrews();
+                });
+            }
+
+            // Equipment Details Panel Close
+            const panelClose = document.querySelector('.panel-close');
+            if (panelClose) {
+                panelClose.addEventListener('click', () => {
+                    document.getElementById('equipment-details-panel').classList.remove('active');
+                });
+            }
+
+            // Close modals/panels on outside click
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.target.classList.remove('active');
+                    if (addCrewForm) addCrewForm.reset();
+                }
+            });
+
+            console.log('=== INITIALIZATION COMPLETE ===');
+        });
+    </script>
+</body>
+</html>
